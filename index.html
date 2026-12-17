@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snowed in at Boston West! – Test Prep Escape Room</title>
+<!--
+  ============================================================
+  DIGITALER ESCAPE ROOM – English G Headlight 4, Unit 2
+  Vorbereitung Klassenarbeit: Wortschatz Unit 2, Gerund + Präpositionen, Mediation
+  Klasse 8, Realschule BW
+
+  ANPASSEN:
+  - Alle Texte und Aufgaben stehen im Abschnitt "DATA" im Script.
+  - Getippte Lösungen und Codes sind Base64-verschleiert (z. B. "Z2V0dGluZw==").
+    Neue Lösung verschlüsseln: Browser-Konsole öffnen und
+    btoa(unescape(encodeURIComponent("meine lösung"))) eingeben.
+  - Lehrkraft-Menü: 5x schnell auf die Schneeflocke oben links tippen
+    (oder Strg+Umschalt+L). Passwort: siehe Lösungsblatt.
+  - Fortschritt wird im Browser gespeichert (localStorage).
+  ============================================================
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#16224a; --navy2:#1f2f63; --navy3:#2a3d7a;
+  --bus:#ffc727; --bus2:#ffd95e; --lion:#e8742c; --red:#c8323c; --red2:#e0525b;
+  --locker:#3b5b8c; --paper:#fffdf6; --ink:#1e2233; --muted:#646a80;
+  --green:#2f9e5b; --bad:#d64545;
+  --radius:16px; --shadow:0 10px 28px rgba(0,0,0,.35);
+  --head:'Bebas Neue','Arial Narrow',Impact,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--body);color:var(--ink);min-height:100vh;-webkit-text-size-adjust:100%;
+  background:
+    repeating-linear-gradient(90deg,#ffffff07 0 2px,transparent 2px 96px),
+    repeating-linear-gradient(0deg,#00000014 0 3px,transparent 3px 160px),
+    linear-gradient(180deg,var(--navy) 0%,var(--navy2) 60%,var(--navy3) 100%);
+  background-attachment:fixed;
+}
+.wrap{max-width:980px;margin:0 auto;padding:12px 14px 120px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 14px;margin:0 -14px 14px;background:rgba(22,34,74,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom:4px solid var(--bus);color:#fff}
+.logo{font-size:32px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none}
+.brand{font-family:var(--head);font-size:26px;letter-spacing:.04em;line-height:1}
+.brand small{display:block;font-family:var(--body);font-size:12px;font-weight:700;color:#c7cde6;letter-spacing:0}
+.spacer{flex:1}
+.timer{font-family:var(--head);font-size:26px;letter-spacing:.05em;background:#ffffff14;border:1px solid #ffffff30;padding:4px 12px;border-radius:10px;min-width:96px;text-align:center}
+.timer .pen{display:block;font:800 11px var(--body);color:var(--bus2);letter-spacing:0}
+.hbtn{font:800 14px var(--body);color:#fff;background:#ffffff14;border:1px solid #ffffff35;border-radius:10px;padding:9px 12px;cursor:pointer;min-height:42px}
+.hbtn.gold{background:var(--bus);color:#2a1f00;border-color:var(--bus)}
+.keys{display:flex;gap:6px;width:100%;justify-content:center;padding-top:4px;flex-wrap:wrap}
+.key{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:20px var(--head);background:#ffffff10;border:2px dashed #ffffff45;color:#fff9}
+.key.cur{border:2px solid var(--bus);color:var(--bus2);box-shadow:0 0 12px #ffc72766}
+.key.done{background:var(--bus);border:2px solid var(--bus);color:#2a1f00}
+
+/* cards */
+.card{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:0 0 18px;position:relative}
+h1,h2,h3{margin:0 0 10px;line-height:1.1}
+h1{font-family:var(--head);font-size:56px;letter-spacing:.03em;color:#fff;text-align:center;font-weight:400}
+h2{font-family:var(--head);font-size:36px;letter-spacing:.03em;font-weight:400}
+h3{font-size:19px;font-weight:900}
+.roomtag{display:inline-block;font:800 12px var(--body);letter-spacing:.08em;text-transform:uppercase;background:var(--red);color:#fff;padding:4px 10px;border-radius:6px;margin-bottom:8px}
+.place{font-weight:800;color:var(--muted);margin:-4px 0 0}
+p{line-height:1.55;font-size:17px;margin:0 0 10px}
+.small{font-size:14px}.muted{color:var(--muted)}.center{text-align:center}.mt{margin-top:14px}
+.task{border-left:6px solid var(--bus);padding-left:14px}
+.task h3::before{content:"✏️ "}
+.step{opacity:1}
+.step.locked{display:none}
+.step .done-badge{display:none;color:var(--green);font-weight:900}
+.step.solved .done-badge{display:inline}
+
+.btn{font:900 17px var(--body);border:none;border-radius:12px;padding:13px 20px;cursor:pointer;min-height:50px;background:var(--navy2);color:#fff;box-shadow:0 4px 0 #0c1430}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c1430}
+.btn.gold{background:var(--bus);color:#2a1f00;box-shadow:0 4px 0 #b88a00}
+.btn.ghost{background:#eceef6;color:var(--ink);box-shadow:0 4px 0 #c6cadb}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:800;font-size:16px;display:none}
+.fb.show{display:block;animation:pop .25s}
+.fb.bad{background:#fde8e8;color:#9b2c2c}.fb.good{background:#e1f5e8;color:#1b6b3c}.fb.info{background:#eaf0ff;color:#2d3f8f}
+@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+button.gl{font:inherit;color:inherit;background:linear-gradient(transparent 60%,#ffd95eaa 60%);border:none;padding:0 1px;cursor:pointer;border-bottom:2px dotted #b88a00}
+.pop{position:fixed;z-index:60;max-width:300px;background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);font-size:15px;line-height:1.4;display:none}
+.pop b{color:var(--bus2);font-size:17px}.pop .de{display:block;margin-top:4px;color:#c7cde6}
+
+/* evidence */
+.evlabel{font:900 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.evidence{margin:4px 0 16px}
+.textbox{background:#fff;border:1px solid #e6e1d2;border-radius:12px;padding:16px 18px}
+.textbox p{font-size:18px}
+.textbox .cliff{font-style:italic;color:var(--red);font-weight:800}
+.listen{font:800 14px var(--body);background:#eaf0ff;color:#2d3f8f;border:none;border-radius:999px;padding:8px 14px;cursor:pointer;margin-bottom:10px;min-height:40px}
+.lionpaper{background:#f6f3ea;border:1px solid #d9d2bf;border-radius:6px;padding:14px 18px;font-family:Georgia,'Times New Roman',serif}
+.lionpaper .mast{display:flex;align-items:center;gap:10px;border-bottom:3px double #333;padding-bottom:6px;margin-bottom:10px}
+.lionpaper .mast b{font:400 34px var(--head);letter-spacing:.06em}
+.lionpaper .mast span{font:700 12px var(--body);color:var(--muted)}
+.lionpaper h3{font-family:Georgia,serif;font-size:22px}
+.lionpaper p{font-size:17px}
+.quotes{display:grid;gap:10px}
+.quote{display:grid;grid-template-columns:52px 1fr;gap:12px;background:#fff;border:1px solid #e6e1d2;border-radius:12px;padding:12px}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 24px var(--head);color:#fff}
+.quote .nm{font-weight:900;font-size:14px;color:var(--muted);margin-top:4px}
+.quote p{margin:0;font-size:16.5px}
+.posters{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.poster{border-radius:10px;padding:14px;box-shadow:3px 4px 0 #0002;position:relative}
+.poster .pid{position:absolute;top:-10px;left:-10px;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:400 20px var(--head)}
+.poster h4{margin:2px 0 6px;font:400 30px var(--head);letter-spacing:.03em}
+.poster p{font-size:15px;margin:0 0 4px}
+.faq .qa{background:#fff;border:1px solid #f1c9d8;border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.faq .qa b{color:#a3245a}
+.faq .qa p{margin:4px 0 0;font-size:16.5px}
+.phone{max-width:460px;margin:0 auto;background:#111;border-radius:28px;padding:14px 10px;box-shadow:var(--shadow)}
+.phone .screen{background:#ebe6dd;border-radius:20px;padding:12px}
+.phone .bar{text-align:center;color:#fff;font:800 13px var(--body);margin-bottom:8px}
+.bub{max-width:86%;padding:9px 12px;border-radius:14px;margin:6px 0;font-size:16px;line-height:1.4;background:#fff;box-shadow:0 1px 1px #0002}
+.bub .who{display:block;font-weight:900;font-size:12px;color:var(--red)}
+
+/* widgets */
+.mc{display:grid;gap:8px;margin:8px 0 4px}
+.mc button,.opts button{text-align:left;font:800 16px var(--body);background:#fff;border:2px solid #d9dcea;border-radius:10px;padding:11px 14px;cursor:pointer;color:var(--ink);min-height:46px}
+.mc button.sel,.opts button.sel{border-color:var(--navy2);background:#e8ecfa}
+.mc button.right,.opts button.right{border-color:var(--green);background:#e1f5e8}
+.mc button.wrong,.opts button.wrong{border-color:var(--bad);background:#fde8e8}
+.q{margin:14px 0 4px;font-weight:900;font-size:17px}
+.crows{display:grid;gap:10px}
+.crow{background:#fff;border:1px solid #e6e1d2;border-radius:12px;padding:10px 12px}
+.crow .s{font-weight:800;margin-bottom:8px;font-size:16.5px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{text-align:center;padding:8px 12px;min-height:44px;font-size:15px}
+.crow.ok{border-color:var(--green);background:#f1fbf4}
+.crow.no{border-color:var(--bad)}
+
+/* sort */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:12px;border-radius:12px;background:#eef0f6;border:2px dashed #c6cadb;margin-bottom:12px}
+.chip{font:700 15.5px var(--body);background:#fff;border:2px solid var(--locker);color:var(--ink);padding:9px 13px;border-radius:10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;min-height:44px;line-height:1.3}
+.chip b{color:var(--red)}
+.chip.sel{background:var(--navy2);color:#fff;border-color:var(--navy2)}.chip.sel b{color:var(--bus2)}
+.chip.wrong{border-color:var(--bad);background:#fde8e8}
+.dragghost{position:fixed;z-index:80;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) rotate(-2deg);box-shadow:var(--shadow);max-width:320px}
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.basket{border-radius:12px;min-height:150px;padding:10px;border:3px solid;background:#fff;cursor:pointer}
+.basket h3{text-align:center;margin:2px 0}
+.basket .sub{text-align:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+.basket.over{box-shadow:0 0 0 5px var(--bus2)}
+.basket .list{display:flex;flex-direction:column;gap:6px}
+
+/* gaps */
+.gaps p{font-size:17.5px;line-height:2.3;margin:0 0 6px}
+.gap{font:800 17px var(--body);border:none;border-bottom:3px solid var(--locker);background:#eef2fb;border-radius:8px 8px 0 0;padding:3px 8px;width:9em;color:var(--ink);text-align:center}
+.gap.short{width:6em}.gap.long{width:12em}
+.gap.ok{border-color:var(--green);background:#e1f5e8}.gap.bad{border-color:var(--bad);background:#fde8e8}
+.hv{color:var(--muted);font-size:14px;font-weight:800}
+
+/* crossword */
+.cw{display:grid;gap:10px}
+.cwrow{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;background:#fff;border:1px solid #e6e1d2;border-radius:12px;padding:10px}
+.cwrow .nr{font:400 24px var(--head);color:var(--red)}
+.cwrow .def{font-size:15px;margin-bottom:6px}
+.cells{display:flex;gap:4px;flex-wrap:wrap}
+.cells input{width:36px;height:42px;text-align:center;font:400 26px var(--head);text-transform:uppercase;border:2px solid #c6cadb;border-radius:6px;background:#fff;color:var(--ink);padding:0}
+.cells input.hi{background:#fff1c4;border-color:var(--bus)}
+.cwrow.ok{border-color:var(--green);background:#f1fbf4}.cwrow.bad{border-color:var(--bad)}
+.answerline{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.answerline span{width:40px;height:46px;display:grid;place-items:center;font:400 30px var(--head);background:#fff1c4;border:2px solid var(--bus);border-radius:6px}
+
+/* rank */
+.tl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.tl li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e6e1d2;border-radius:12px;padding:8px 10px;font-weight:800}
+.tl li .pos{font:400 22px var(--head);color:var(--red);width:26px;text-align:center}
+.tl li .txt{flex:1}
+.tl li button{font-size:18px;width:44px;height:44px;border-radius:10px;border:2px solid #d9dcea;background:#fff;cursor:pointer}
+.tl li.ok{border-color:var(--green);background:#f1fbf4}.tl li.bad{border-color:var(--bad)}
+.meterlab{display:flex;justify-content:space-between;font-weight:900;margin:6px 2px}
+
+/* lock */
+.lock{display:flex;gap:12px;justify-content:center;align-items:center;margin:14px 0;flex-wrap:wrap}
+.lockbody{display:flex;gap:10px;background:#9aa3b5;border:4px solid #4b5468;border-radius:16px;padding:12px 16px}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wheel button{width:52px;height:40px;border-radius:8px;border:2px solid #333;background:#fff;font-size:18px;cursor:pointer}
+.wheel .v{width:52px;height:58px;display:grid;place-items:center;background:#fff;border:3px solid #333;border-radius:8px;font:400 40px var(--head)}
+
+/* tiles */
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.tile{width:50px;height:56px;font:400 34px var(--head);background:var(--bus);color:#2a1f00;border:none;border-radius:10px;cursor:pointer;box-shadow:0 4px 0 #b88a00}
+.tile.used{visibility:hidden}
+.tiles.answer{min-height:64px;border:2px dashed #c6cadb;border-radius:12px;padding:6px}
+.tiles.answer .tile{background:var(--navy2);color:var(--bus2);box-shadow:none}
+
+/* modal, drawer */
+.modal-bg{position:fixed;inset:0;background:#0a1128cc;z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:var(--paper);border-radius:20px;max-width:560px;width:100%;padding:22px;box-shadow:var(--shadow);max-height:90vh;overflow:auto;animation:pop .25s}
+.bigicon{font-size:72px;text-align:center;line-height:1.1}
+.unlock .bigicon{animation:unlock 1s ease}
+@keyframes unlock{0%{transform:scale(.6) rotate(-15deg)}50%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+.letterprize{margin:10px auto;width:84px;height:92px;border-radius:12px;background:var(--navy);color:var(--bus);font:400 70px var(--head);display:grid;place-items:center;box-shadow:0 0 30px #ffc72788}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(540px,94vw);background:var(--paper);z-index:65;box-shadow:var(--shadow);transform:translateX(105%);transition:transform .3s;overflow:auto;padding:18px}
+.drawer.show{transform:none}
+.drawer .ds{border-bottom:1px dashed #d9d2bf;padding:10px 0}
+
+/* end */
+.frontpage{background:#f6f3ea;border:1px solid #d9d2bf;border-radius:8px;padding:18px;font-family:Georgia,serif;text-align:center}
+.frontpage .mast{font:400 64px var(--head);letter-spacing:.08em;border-bottom:4px double #333;margin-bottom:8px}
+.frontpage h3{font-family:Georgia,serif;font-size:26px}
+.proof{font:800 30px monospace;letter-spacing:.12em;color:var(--red);background:#fff;border:2px dashed var(--red);border-radius:10px;padding:6px 14px;display:inline-block;margin:6px 0}
+.rules3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rules3>div{border-radius:12px;padding:12px;border:3px solid}
+.rules3 ul{margin:6px 0 0;padding-left:18px}.rules3 li{margin:3px 0}
+.meter{display:flex;border-radius:12px;overflow:hidden;margin:8px 0;font-weight:900;font-size:14px;text-align:center}
+.meter div{flex:1;padding:10px 4px;color:#fff}
+.intro-hero{text-align:center;color:#fff;padding:6px 0}
+.intro-hero .emo{font-size:46px;letter-spacing:6px}
+.intro-hero p{color:#d3d8ef;font-size:18px}
+input.team{font:800 20px var(--body);padding:12px 14px;border-radius:10px;border:2px solid #d9dcea;width:100%;max-width:360px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.rules div{background:#eef2fb;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:800}
+.confetti{position:fixed;top:-20px;z-index:90;width:10px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.tpanel table{width:100%;border-collapse:collapse;font-size:14px}
+.tpanel td,.tpanel th{border-bottom:1px solid #e3e5ef;padding:6px;text-align:left;vertical-align:top}
+.tpanel input{font:700 15px var(--body);padding:8px;border-radius:8px;border:2px solid #d9dcea;width:100%}
+@media (max-width:640px){
+  h1{font-size:42px} h2{font-size:30px} p,.textbox p{font-size:16px}
+  .baskets,.rules3{grid-template-columns:1fr}
+  .cells input{width:31px;height:38px;font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo">❄️</div>
+    <div class="brand">Snowed in at Boston West!<small>Unit 2 · Test prep escape room</small></div>
+    <div class="spacer"></div>
+    <div class="timer" id="timer" hidden>00:00<span class="pen"></span></div>
+    <button class="hbtn" id="btnNotes" hidden>📝 Notes</button>
+    <button class="hbtn gold" id="btnHint" hidden>💡 Hint</button>
+    <div class="keys" id="keys" hidden></div>
+  </header>
+  <main id="app"></main>
+</div>
+<div class="pop" id="pop"></div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+<aside class="drawer" id="drawer"></aside>
+
+<script>
+/* ================= HELPERS ================= */
+function D(s){ try{ return decodeURIComponent(escape(atob(s))); }catch(e){ return ""; } }
+function norm(s){ return String(s||"").toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?,]+$/g,"").replace(/\s+/g," ").trim(); }
+function match(v,answers){ const n=norm(v); return answers.some(a=>norm(D(a))===n); }
+function hash(str){ let h1=0xdeadbeef^7,h2=0x41c6ce57^7;
+  for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(36).toUpperCase(); }
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
+function shuffle(a,seed){ a=a.slice(); let s=seed||Math.floor(Math.random()*1e9);
+  for(let i=a.length-1;i>0;i--){ s=(s*9301+49297)%233280; const j=Math.floor(s/233280*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function fmt(sec){ sec=Math.max(0,Math.floor(sec)); return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const ing=t=>t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"); // **gerund** hervorheben
+
+/* ================= DATA ================= */
+const GLOSSARY={
+  "visitor pass":["a card for visitors","Besucherausweis"],
+  "belongings":["the things you have with you","Sachen, Besitz"],
+  "announcement":["important news over the loudspeakers","Durchsage"],
+  "lobby":["the big room at the entrance","Eingangshalle"],
+  "tradition":["sth. people do every year","Tradition"],
+  "fund-raising":["collecting money for sth.","Spenden-"],
+  "community":["the people who live in a town","Gemeinde, Gemeinschaft"],
+  "volunteers":["people who help for free","Freiwillige"],
+  "community service":["unpaid work to help your town","gemeinnützige Arbeit"]
+};
+const AVC={};
+
+const INTRO={
+  from:"Stella Fisher · The Lion",
+  msgs:[
+    "Hi, reporters! ❄️ It's the last day before the winter break – and there's a huge snowstorm outside!",
+    "The buses can't come, and we're SNOWED IN at Boston West! 😱",
+    "The janitor left the keys for the main door in a box with 8 locks. Every lock gives you one letter of the password.",
+    "Good news: the locks are all about Unit 2 – vocabulary, the gerund and mediation. Perfect practice for your test! Can you get us out?"
+  ]
+};
+const MED_TIPS=`<div class="textbox" style="background:#fff8e6;border-color:#ffc727"><p><b>🇩🇪 Mediation-Tipps für die Klassenarbeit</b></p><ul style="margin:0;padding-left:20px;line-height:1.6">
+<li>Lies zuerst die <b>deutschen Fragen</b> – dann weißt du, welche Infos du im englischen Text suchen musst.</li>
+<li>Gib nur die <b>gefragten Informationen</b> wieder – nicht den ganzen Text.</li>
+<li><b>Nicht Wort für Wort übersetzen</b>, sondern sinngemäß auf Deutsch.</li>
+<li>Achte auf <b>Zahlen, Uhrzeiten, Preise und Bedingungen</b> (nur …, alle …, bis …).</li></ul></div>`;
+
+const ROOMS=[
+/* ---------- 1 ---------- */
+{ id:"r1", letter:"H", tag:"Lock 1 · Vocabulary Theme 1", title:"School words", place:"📍 The hallway",
+  evidence:[{type:"rule", html:`<div class="textbox"><p>The snow is falling outside. Stella says: <i>“Let's start in the hallway. The first lock is about school words from Theme 1!”</i></p></div>`}],
+  steps:[
+    {type:"crossword", title:"School crossword", intro:"Write the words. One letter in each word is yellow.",
+      words:[
+        {a:"c2VuaW9y",hi:0,def:"A student in the last (4th) year of high school."},
+        {a:"bG9ja2Vy",hi:2,def:"A small cupboard at school where you keep your things."},
+        {a:"aGFsbHdheQ==",hi:0,def:"A long corridor – students walk here between classes."},
+        {a:"cGVyaW9k",hi:4,def:"(AE) a lesson: “What do we have in the third …?”"},
+        {a:"ZWxldmF0b3I=",hi:6,def:"(AE) a lift"},
+        {a:"bGlicmFyeQ==",hi:0,def:"A place where you can read and borrow books."}
+      ],
+      final:{q:"The yellow letters: Where are you right now?",a:["c2Nob29s","YXQgc2Nob29s"]}},
+    {type:"choices", title:"What does it mean?", intro:"Choose the German meaning.",
+      rows:[
+        {s:"freshman",opts:["Schüler/in im 1. Jahr der High School","Abschlussschüler/in","neue Lehrkraft"],a:[0]},
+        {s:"sophomore",opts:["Schüler/in im 2. Jahr","Schulleiter/in","Hausmeister/in"],a:[0]},
+        {s:"intimidating",opts:["langweilig","einschüchternd","beeindruckend"],a:[1]},
+        {s:"ancient",opts:["uralt","unglaublich","ängstlich"],a:[0]},
+        {s:"trust",opts:["streiten","vertrauen","versuchen"],a:[1]},
+        {s:"incredible",opts:["unglaublich","unmöglich","unbekannt"],a:[0]},
+        {s:"debate",opts:["debattieren, diskutieren","verabreden","entscheiden"],a:[0]},
+        {s:"visually impaired",opts:["hörbehindert","sehbehindert","gehbehindert"],a:[1]},
+        {s:"available",opts:["erhältlich, frei","besetzt","wertvoll"],a:[0]},
+        {s:"grade (AE)",opts:["Note; Klassenstufe","Garten","Grad"],a:[0]}
+      ]}
+  ],
+  hints:["Senior = 4th year. AE: elevator = lift, period = lesson.","Yellow letters from top to bottom: S – C – H – O – O – L"]
+},
+/* ---------- 2 ---------- */
+{ id:"r2", letter:"O", tag:"Lock 2 · Vocabulary Theme 2 + Focus", title:"Prom & after class", place:"📍 The gym",
+  evidence:[{type:"rule", html:`<div class="textbox"><p>In the gym there are still decorations from the winter dance. Stella: <i>“Remember the prom questions? And the after-class activities?”</i></p></div>`}],
+  steps:[
+    {type:"choices", title:"Which word fits?", intro:"Choose the right word.",
+      rows:[
+        {s:"Proms are ___ for seniors and juniors.",opts:["organized","promised","rented"],a:[0]},
+        {s:"Prom tickets can cost ___ $80.",opts:["as much as","so that","the only one"],a:[0]},
+        {s:"Most girls want to wear a ___ dress.",opts:["common","formal","smart"],a:[1]},
+        {s:"Some people spend a ___ on prom night: $900!",opts:["fortune","date","contract"],a:[0]},
+        {s:"Guys nearly always ___ their tuxedo.",opts:["sign","rent","behave"],a:[1]},
+        {s:"Students must ___ a contract before they can buy tickets.",opts:["sign","cheer","argue"],a:[0]},
+        {s:"They have to ___ to stay away from alcohol and drugs.",opts:["promise","bump","rent"],a:[0]},
+        {s:"Who is your ___ for the prom?",opts:["date","grade","period"],a:[0]},
+        {s:"Some schools organize ___ events so that tickets are cheap.",opts:["fund-raising","homecoming","intimidating"],a:[0]},
+        {s:"Olivia is a very ___ name for girls in Britain.",opts:["formal","common","ancient"],a:[1]}
+      ]},
+    {type:"choices", title:"Focus on language – German meaning", intro:"What does it mean in German?",
+      rows:[
+        {s:"look forward to doing sth.",opts:["sich gewöhnen an","sich freuen auf","sich erinnern an"],a:[1]},
+        {s:"get used to sth.",opts:["sich gewöhnen an","etwas benutzen","sich ärgern über"],a:[0]},
+        {s:"bump into",opts:["zusammenstoßen mit","hineinspringen","vorbeigehen an"],a:[0]},
+        {s:"cheer",opts:["jubeln, anfeuern","trösten","weinen"],a:[0]},
+        {s:"argue",opts:["zustimmen","argumentieren, streiten","fragen"],a:[1]},
+        {s:"artistic",opts:["sportlich","künstlerisch","ängstlich"],a:[1]},
+        {s:"volunteer",opts:["ehrenamtlich arbeiten","Lautstärke regeln","sich bewerben"],a:[0]},
+        {s:"a piece of advice",opts:["ein Stück Kuchen","ein Rat(schlag)","eine Anzeige"],a:[1]},
+        {s:"risk",opts:["Risiko","Reise","Regel"],a:[0]},
+        {s:"try hard",opts:["sich sehr bemühen","hart arbeiten müssen","schwer tragen"],a:[0]}
+      ]}
+  ],
+  hints:["Prom words: organize, formal, fortune, rent, sign, promise, date, fund-raising.","look forward to = sich freuen auf · get used to = sich gewöhnen an"]
+},
+/* ---------- 3 ---------- */
+{ id:"r3", letter:"L", tag:"Lock 3 · Vocabulary Story + Skills", title:"Story & skills words", place:"📍 The school bus (stuck in the snow)",
+  evidence:[{type:"rule", html:`<div class="textbox"><p>The school bus is stuck in the snow in front of the school. Stella: <i>“Do you remember Tyler and Hannah's first day back? Here are some words from the story.”</i></p></div>`}],
+  steps:[
+    {type:"choices", title:"Story words", intro:"What does the <b>bold</b> word mean in German?",
+      rows:[
+        {s:"Hannah started **pounding** on the door.",opts:["hämmern","rufen","kratzen"],a:[0]},
+        {s:"His alarm clock **went off**.",opts:["ging kaputt","klingelte","ging aus"],a:[1]},
+        {s:"She **grabbed** his hand.",opts:["packte","küsste","schüttelte"],a:[0]},
+        {s:"She **dragged** him back upstairs.",opts:["schob","zog, schleifte","trug"],a:[1]},
+        {s:"When Tyler was ‘Nerd Boy’, people **ignored** him.",opts:["mochten","ignorierten","verfolgten"],a:[1]},
+        {s:"Some students **look down their noses** at him.",opts:["blicken auf ihn herab","schauen zu ihm auf","sehen ihn nicht"],a:[0]},
+        {s:"“Mr Miller,” he **growled**.",opts:["flüsterte","lachte","knurrte"],a:[2]},
+        {s:"A little chat about being **responsible**.",opts:["verantwortungsbewusst","pünktlich","höflich"],a:[0]},
+        {s:"Hannah was **impressed**.",opts:["beeindruckt","enttäuscht","erschrocken"],a:[0]},
+        {s:"They **headed for** the cafeteria.",opts:["verließen","gingen auf … zu","suchten"],a:[1]},
+        {s:"Sorry, I can't talk now. I'm **in a hurry**.",opts:["in Eile","in Schwierigkeiten","müde"],a:[0]},
+        {s:"“**Are you kidding?**”",opts:["Bist du verrückt?","Machst du Witze?","Hast du Hunger?"],a:[1]}
+      ]},
+    {type:"choices", title:"Skills training words", intro:"Choose the German meaning.",
+      rows:[
+        {s:"announcement",opts:["Durchsage, Ankündigung","Anmeldung","Antwort"],a:[0]},
+        {s:"belongings",opts:["Sachen, Besitz","Verwandte","Gefühle"],a:[0]},
+        {s:"visitor pass",opts:["Reisepass","Besucherausweis","Gästezimmer"],a:[1]},
+        {s:"memorial",opts:["Erinnerungsfoto","Denkmal, Gedenkstätte","Gedächtnis"],a:[1]},
+        {s:"editor",opts:["Herausgeber/in, Redakteur/in","Erfinder/in","Lehrer/in"],a:[0]},
+        {s:"tradition",opts:["Übersetzung","Tradition","Ausbildung"],a:[1]},
+        {s:"possible",opts:["möglich","positiv","gefährlich"],a:[0]},
+        {s:"Thanksgiving",opts:["Erntedankfest","Weihnachten","Muttertag"],a:[0]}
+      ]}
+  ],
+  hints:["pound = hämmern · grab = packen · drag = ziehen · growl = knurren · head for = auf etw. zugehen","belongings = Sachen · visitor pass = Besucherausweis · editor = Redakteur/in"]
+},
+/* ---------- 4 ---------- */
+{ id:"r4", letter:"I", tag:"Lock 4 · Gerund after prepositions", title:"Preposition + -ing", place:"📍 Room 108 – English class",
+  evidence:[{type:"rule", html:`<div class="textbox"><p><b>Remember:</b> After a <b>preposition</b> we use the <b>-ing form</b> (gerund).</p><p><i>Nicole is good <b>at</b> argu<b>ing</b>. · Andrew looks forward <b>to</b> play<b>ing</b> in concerts.</i></p><p class="small muted">Spelling: make → making · get → getting · sit → sitting</p></div>`}],
+  steps:[
+    {type:"gaps", title:"Complete the sentences", intro:"Write <b>preposition + -ing form</b>, e.g. <i>at arguing</i>.",
+      paras:[
+        ["Zoe Lee was worried ",{a:["YWJvdXQgZ2V0dGluZw=="],v:"(get)",w:"long"}," lost on her first day."],
+        ["Andrew always looks forward ",{a:["dG8gcGxheWluZw=="],v:"(play)",w:"long"}," in concerts."],
+        ["Nicole is good ",{a:["YXQgYXJndWluZw=="],v:"(argue)",w:"long"},"."],
+        ["Anuar is interested ",{a:["aW4gaGVscGluZw=="],v:"(help)",w:"long"}," other people."],
+        ["Zoe is terrible ",{a:["YXQgY29va2luZw=="],v:"(cook)",w:"long"},", but she loves eating."],
+        ["Hannah was excited ",{a:["YWJvdXQgc3RhcnRpbmc="],v:"(start)",w:"long"}," high school."],
+        ["Many freshmen are afraid ",{a:["b2YgbWFraW5n"],v:"(make)",w:"long"}," mistakes."],
+        ["After a few weeks you get used ",{a:["dG8gY2hhbmdpbmc="],v:"(change)",w:"long"}," rooms every period."],
+        ["Nicole is nervous ",{a:["YWJvdXQgc3RhbmRpbmc="],v:"(stand)",w:"long"}," up in front of people."],
+        ["Thank you ",{a:["Zm9yIGhlbHBpbmc="],v:"(help)",w:"long"}," me, reporters!"]
+      ]}
+  ],
+  hints:["worried/excited/nervous about · good/terrible at · interested in · afraid of · look forward to · get used to · thank you for","Verbs with -e lose the e: make → making, change → changing. get → getting."]
+},
+/* ---------- 5 ---------- */
+{ id:"r5", letter:"D", tag:"Lock 5 · Prepositions – once more!", title:"Which preposition?", place:"📍 The library",
+  evidence:[{type:"rule", html:`<div class="textbox"><p>Stella: <i>“Prepositions are tricky! Let's practise them again – first with help, then without.”</i></p></div>`}],
+  steps:[
+    {type:"choices", title:"Pick the preposition", intro:"Which preposition is right?", options:["at","in","of","about","for","to"],
+      rows:[
+        {s:"I'm good ___ swimming.",a:[0]},{s:"She's terrible ___ singing.",a:[0]},
+        {s:"Are you interested ___ joining a club?",a:[1]},{s:"He's afraid ___ flying.",a:[2]},
+        {s:"I'm tired ___ waiting for the bus.",a:[2]},{s:"Nicole dreams ___ being a cheerleader.",a:[2,3]},
+        {s:"Zoe was worried ___ getting lost.",a:[3]},{s:"I'm nervous ___ the test.",a:[3]},
+        {s:"Thank you ___ helping me.",a:[4]},{s:"Boston is famous ___ its history.",a:[4]},
+        {s:"I'm looking forward ___ the holidays.",a:[5]},{s:"You'll get used ___ it.",a:[5]}
+      ]},
+    {type:"gaps", title:"Stella's holiday email", intro:"Now without help: write the missing <b>prepositions</b>.",
+      paras:[
+        ["Hi guys! I'm so excited ",{a:["YWJvdXQ="],w:"short"}," the winter break!"],
+        ["I'm really looking forward ",{a:["dG8="],w:"short"}," seeing my grandparents in Chicago."],
+        ["My little brother is afraid ",{a:["b2Y="],w:"short"}," flying, so we're going by train."],
+        ["I'm not very good ",{a:["YXQ="],w:"short"}," packing – I always forget something!"],
+        ["Are you interested ",{a:["aW4="],w:"short"}," writing for The Lion next year?"],
+        ["Thank you ",{a:["Zm9y"],w:"short"}," all your help this year! – Stella"]
+      ]}
+  ],
+  hints:["at: good/bad/terrible at · in: interested in · of: afraid/tired of, dream of · about: worried/nervous/excited about, dream about · for: thank you for, famous for · to: look forward to, get used to","Email: excited about · looking forward to · afraid of · good at · interested in · thank you for"]
+},
+/* ---------- 6 ---------- */
+{ id:"r6", letter:"A", tag:"Lock 6 · Gerund check", title:"Right or wrong?", place:"📍 The cafeteria",
+  evidence:[{type:"rule", html:`<div class="textbox"><p><b>Gerund – three uses:</b> a) subject: <i><b>Making</b> friends isn't easy.</i> · b) after verbs like love, like, enjoy, hate, prefer, miss, don't mind: <i>I enjoy <b>reading</b>.</i> · c) after prepositions: <i>I'm good at <b>arguing</b>.</i></p></div>`}],
+  steps:[
+    {type:"choices", title:"Right or wrong?", intro:"Stella checks the sentences for the next issue. Are they right or wrong?", options:["✔ right","✘ wrong"],
+      rows:[
+        {s:"I look forward to see you after the break.",a:[1]},
+        {s:"Joining a club is a must.",a:[0]},
+        {s:"Nicole enjoys to discuss important subjects.",a:[1]},
+        {s:"I don't mind doing homework.",a:[0]},
+        {s:"Zoe is terrible at cook.",a:[1]},
+        {s:"Siting with new people at lunch is fun.",a:[1]},
+        {s:"Anuar missed seeing his friends.",a:[0]},
+        {s:"I'm interested in learning German.",a:[0]},
+        {s:"Running in the hallways isn't a good idea.",a:[0]},
+        {s:"Thank you for help me.",a:[1]}
+      ]},
+    {type:"gaps", title:"Spelling", intro:"Write the <b>-ing form</b>. Watch the spelling!",
+      paras:[
+        [{a:["c3dpbW1pbmc="],v:"(swim)"}," in the lake is fun in summer."],
+        ["I love ",{a:["ZGFuY2luZw=="],v:"(dance)"}," at the winter dance."],
+        [{a:["c2hvcHBpbmc="],v:"(shop)"}," for groceries is boring."],
+        ["Tyler hates ",{a:["Z2V0dGluZw=="],v:"(get)"}," up early."],
+        ["Are you good at ",{a:["d3JpdGluZw=="],v:"(write)"}," articles?"],
+        [{a:["Y2hhdHRpbmc="],v:"(chat)"}," with friends in the cafeteria is great."]
+      ]}
+  ],
+  hints:["5 sentences are wrong. Look for: to + infinitive after look forward / enjoy, missing -ing after prepositions, spelling.","Double the consonant: swim → swimming, shop → shopping, get → getting, chat → chatting. Lose the e: dance → dancing, write → writing."]
+},
+/* ---------- 7 ---------- */
+{ id:"r7", letter:"Y", tag:"Lock 7 · Mediation 1", title:"Visitors at Boston West", place:"📍 The main office",
+  evidence:[
+    {type:"rule", html:MED_TIPS},
+    {type:"text", label:"📄 Sheet on the wall of the main office", text:
+`<b>Welcome to Boston West High School!</b>
+All visitors must sign in at the main office in the {{lobby}}. You will get a {{visitor pass}}. Please wear it all the time while you are in the building.
+Classes start at 7:45 a.m. Each period is 50 minutes long. Between periods, students have four minutes to change rooms, so the hallways can be very busy.
+Please don't leave your {{belongings}} in the hallways. Visitors can use a locker in the main office for $1 – you get the dollar back.
+The elevator is only for people with disabilities and for visitors who need help. Everybody else, please use the stairs.
+Every morning at 8:30 there is an {{announcement}} over the loudspeakers with important news for the day.
+The cafeteria is open for visitors from 11 a.m. to 1:30 p.m. Lunch costs $4.50. You can only pay cash.`}],
+  steps:[
+    {type:"choices", title:"Situation: Deine Eltern besuchen dich an der Boston West", intro:"Sie verstehen kein Englisch. Beantworte ihre Fragen – auf Deutsch.",
+      rows:[
+        {s:"„Wo müssen wir uns anmelden?“",opts:["Beim Hausmeister am Eingang","Im Sekretariat in der Eingangshalle","In der Cafeteria"],a:[1]},
+        {s:"„Was bekommen wir dort?“",opts:["Einen Besucherausweis, den man die ganze Zeit tragen muss","Einen Schlüssel für das Klassenzimmer","Einen Stadtplan von Boston"],a:[0]},
+        {s:"„Warum sind die Flure manchmal so voll?“",opts:["Weil die Schüler zwischen den Stunden nur vier Minuten zum Raumwechsel haben","Weil es keine Klassenzimmer gibt","Weil um 8:30 Uhr Pause ist"],a:[0]},
+        {s:"„Wo können wir unsere Taschen lassen?“",opts:["Im Flur","In einem Schließfach im Sekretariat – für 1 Dollar, den man zurückbekommt","Im Schulbus"],a:[1]},
+        {s:"„Dürfen wir den Aufzug benutzen?“",opts:["Ja, alle dürfen ihn benutzen","Nur Menschen mit Behinderung und Besucher, die Hilfe brauchen – sonst die Treppe","Nein, der Aufzug ist kaputt"],a:[1]},
+        {s:"„Wann gibt es die Durchsage mit den Neuigkeiten?“",opts:["Jeden Morgen um 7:45 Uhr","Jeden Morgen um 8:30 Uhr","Jeden Nachmittag um 13:30 Uhr"],a:[1]},
+        {s:"„Können wir mit Karte bezahlen?“",opts:["Ja, mit jeder Karte","Nein, man kann nur bar bezahlen","Nur mit einer Schulkarte"],a:[1]}
+      ]},
+    {type:"gaps", title:"Zahlen und Uhrzeiten", intro:"Trage nur die Zahl ein.",
+      paras:[
+        ["Eine Unterrichtsstunde dauert ",{a:["NTA="],w:"short"}," Minuten."],
+        ["Der Unterricht beginnt um ",{a:["Nzo0NQ==","Ny40NQ==","NzQ1"],w:"short"}," Uhr."],
+        ["Das Mittagessen kostet ",{a:["NC41MA==","NCw1MA==","NC41","NCw1"],w:"short"}," Dollar."]
+      ]}
+  ],
+  hints:["Lies zuerst die Frage, dann such das Schlüsselwort im Text: sign in → anmelden, belongings → Sachen, elevator → Aufzug, cash → bar.","Achte auf Zahlen: four minutes, 50 minutes, 7:45, 8:30, $1, $4.50."]
+},
+/* ---------- 8 ---------- */
+{ id:"r8", letter:"S", tag:"Lock 8 · Mediation 2", title:"The Holiday Toy Drive", place:"📍 The newsroom",
+  evidence:[
+    {type:"rule", html:MED_TIPS},
+    {type:"text", label:"📰 The Lion – December issue", text:
+`<b>Holiday Toy Drive & Bake Sale</b>
+Every year before the winter break, the Volunteering Club organizes a toy drive – it's a Boston West {{tradition}}! Please bring a new toy (not a used one!) to the library before December 18th so that kids in our {{community}} can get a present this year.
+On Friday, December 18th, there is also a bake sale in the cafeteria from 11:30 a.m. to 1 p.m. Cookies cost 50 cents, cupcakes cost $1, and a big piece of pumpkin pie costs $2. All the money goes to the children's hospital.
+Do you want to help? {{Volunteers|volunteers}} can sign up with Anuar Ibrahim in Room 214 until Wednesday. Helping at the bake sale counts as {{community service}}: you get two hours for every afternoon.
+Last year we collected as much as $1,250 and more than 300 toys. Let's beat that!`}],
+  steps:[
+    {type:"choices", title:"Situation: Deine Austauschpartnerin Lea fragt dich", intro:"Lea versteht den Artikel nicht ganz. Beantworte ihre Fragen auf Deutsch.",
+      rows:[
+        {s:"„Was soll man mitbringen – und wohin?“",opts:["Ein gebrauchtes Spielzeug in die Cafeteria","Ein neues Spielzeug in die Bibliothek","Kuchen in die Bibliothek"],a:[1]},
+        {s:"„Bis wann?“",opts:["Bis zum 18. Dezember","Bis Mittwoch","Bis nach den Ferien"],a:[0]},
+        {s:"„Warum macht die Schule das?“",opts:["Damit Kinder aus der Gemeinde dieses Jahr ein Geschenk bekommen","Damit die Bibliothek neue Spiele hat","Weil die Schüler Spielzeug verkaufen wollen"],a:[0]},
+        {s:"„Wofür ist das Geld vom Kuchenverkauf?“",opts:["Für den Volunteering Club","Für das Kinderkrankenhaus","Für die Weihnachtsfeier"],a:[1]},
+        {s:"„Wie kann ich helfen?“",opts:["Bei Anuar Ibrahim in Raum 214 bis Mittwoch anmelden","Einfach am Freitag in die Cafeteria kommen","Stella eine E-Mail schreiben"],a:[0]},
+        {s:"„Was bekomme ich dafür?“",opts:["Zwei Dollar pro Stunde","Zwei Stunden gemeinnützige Arbeit pro Nachmittag","Ein Stück Kürbiskuchen"],a:[1]}
+      ]},
+    {type:"lock", title:"The last code", intro:"Wie viele Dollar hat die Schule letztes Jahr gesammelt? Stelle die Zahl am Schloss ein.",
+      questions:["💵 Letztes Jahr gesammelt: ____ Dollar"], code:"MTI1MA=="}
+  ],
+  hints:["Schlüsselwörter: new toy → neues Spielzeug, library → Bibliothek, so that → damit, children's hospital → Kinderkrankenhaus.","sign up with Anuar … until Wednesday · two hours for every afternoon · as much as $1,250"]
+}
+];
+const FINAL={ word:"aG9saWRheXM=",
+  check:[
+    {s:"I'm looking forward to seeing you after the break.",ok:true},
+    {s:"She's good in dancing.",ok:false},
+    {s:"Thank you for coming to the bake sale!",ok:true},
+    {s:"He's afraid about flying.",ok:false},
+    {s:"Making friends at a new school isn't always easy.",ok:true},
+    {s:"Mediation: Ich übersetze den englischen Text Wort für Wort.",ok:false}],
+  hints:["What do you all have after today? 🎄","Wrong: good AT, afraid OF – and in a mediation you only give the information you're asked for."]
+};
+const TEACHER_PW_HASH="1ZUS1QG2BWZ";
+const STORE_KEY="escape_hl4_u2_testprep_v1";
+
+/* ================= STATE ================= */
+let S=load()||fresh();
+function fresh(){ return {team:"",start:0,penalty:0,hintsUsed:0,hints:{},room:-1,solved:{},letters:[],end:0,teacher:false}; }
+function load(){ try{ const s=localStorage.getItem(STORE_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(S)); }catch(e){} }
+function elapsed(){ if(!S.start) return 0; return ((S.end||Date.now())-S.start)/1000+S.penalty; }
+const ALL=[...ROOMS,{id:"final",title:"The main door",hints:FINAL.hints}];
+
+/* ================= UI BASICS ================= */
+const app=$("#app"), pop=$("#pop");
+function renderHeader(){
+  const playing=S.room>=0;
+  $("#timer").hidden=!playing; $("#btnNotes").hidden=!playing; $("#keys").hidden=!playing;
+  $("#btnHint").hidden=!(playing&&S.room<ALL.length);
+  $("#keys").innerHTML=ALL.map((r,i)=>`<div class="key${S.solved[r.id]?" done":""}${i===S.room?" cur":""}" title="${esc(r.title)}">${S.solved[r.id]?(r.letter||"🔓"):(i===ALL.length-1?"🚪":i+1)}</div>`).join("");
+}
+setInterval(()=>{ if(S.room>=0){ $("#timer").firstChild.nodeValue=fmt(elapsed()); $(".timer .pen").textContent=S.penalty?("+"+Math.round(S.penalty/60)+" min hints"):""; } },500);
+function rich(t){ return ing(t).replace(/\{\{([^}|]+)(?:\|([^}]+))?\}\}/g,(m,w,k)=>`<button class="gl" data-k="${esc((k||w).toLowerCase())}">${w}</button>`); }
+function paras(t){ return t.split("\n").map(x=>`<p>${rich(x)}</p>`).join(""); }
+function plain(t){ return t.replace(/\{\{([^}|]+)(?:\|[^}]+)?\}\}/g,"$1").replace(/\*\*/g,"").replace(/<[^>]+>/g,""); }
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button.gl");
+  if(b){ const g=GLOSSARY[b.dataset.k]; if(!g) return;
+    pop.innerHTML=`<b>${esc(b.textContent)}</b><br>${esc(g[0])}<span class="de">🇩🇪 ${esc(g[1])}</span>`; pop.style.display="block";
+    const r=b.getBoundingClientRect(), w=Math.min(300,innerWidth-20);
+    pop.style.left=Math.max(10,Math.min(r.left,innerWidth-w-10))+"px";
+    pop.style.top=(r.bottom+130>innerHeight? r.top-pop.offsetHeight-8 : r.bottom+8)+"px"; e.stopPropagation(); return; }
+  if(!e.target.closest("#pop")) pop.style.display="none";
+});
+addEventListener("scroll",()=>pop.style.display="none",{passive:true});
+function speak(text,btn){
+  if(!("speechSynthesis" in window)){ btn.textContent="🔇"; return; }
+  if(speechSynthesis.speaking){ speechSynthesis.cancel(); btn.textContent="🔊 Listen"; return; }
+  const u=new SpeechSynthesisUtterance(plain(text)); u.lang="en-US"; u.rate=.92;
+  const v=speechSynthesis.getVoices().find(v=>/en-US/i.test(v.lang)); if(v) u.voice=v;
+  u.onend=()=>btn.textContent="🔊 Listen"; btn.textContent="⏹ Stop"; speechSynthesis.speak(u);
+}
+function modal(html,cb){ $("#modal").innerHTML=html; $("#modalBg").classList.add("show"); if(cb) cb($("#modal")); }
+function closeModal(){ $("#modalBg").classList.remove("show"); }
+$("#modalBg").addEventListener("click",e=>{ if(e.target.id==="modalBg") closeModal(); });
+function fb(el,type,msg){ el.className="fb show "+type; el.innerHTML=msg; }
+function shakeEl(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+function confetti(n=60){ const cols=["#ffc727","#c8323c","#3b5b8c","#2f9e5b","#e8742c","#fff"];
+  for(let i=0;i<n;i++){ const c=document.createElement("div"); c.className="confetti"; c.style.left=Math.random()*100+"vw"; c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(1.8+Math.random()*1.8)+"s"; c.style.animationDelay=(Math.random()*.4)+"s"; document.body.appendChild(c); setTimeout(()=>c.remove(),4200); } }
+
+$("#btnHint").onclick=()=>{
+  const r=ALL[S.room]; if(!r) return; const used=S.hints[r.id]||0;
+  let h=`<div class="bigicon">💡</div><h2 class="center">Hints: ${esc(r.title)}</h2>`;
+  for(let i=0;i<used;i++) h+=`<div class="fb show info">Hint ${i+1}: ${esc(r.hints[i])}</div>`;
+  if(used<r.hints.length) h+=`<p class="center mt">Do you want hint ${used+1}? It costs <b>+1 minute</b>.</p><div class="row" style="justify-content:center"><button class="btn gold" id="take">Yes, show hint ${used+1}</button><button class="btn ghost" id="no">No, thanks</button></div>`;
+  else h+=`<p class="center mt muted">No more hints here. You can do it! 💪</p><div class="row" style="justify-content:center"><button class="btn ghost" id="no">Close</button></div>`;
+  modal(h,m=>{ const t=$("#take",m); if(t) t.onclick=()=>{ S.hints[r.id]=used+1; S.hintsUsed++; S.penalty+=60; save(); $("#btnHint").click(); }; $("#no",m).onclick=closeModal; });
+};
+$("#btnNotes").onclick=()=>{
+  const d=$("#drawer"); let h=`<div class="row"><h2 style="flex:1">📝 Notes</h2><button class="btn ghost" id="cd">✕</button></div>`;
+  ROOMS.forEach((r,i)=>{ if(i>S.room) return; h+=`<div class="ds"><h3>${esc(r.title)}</h3>${r.evidence.map(evHTML).join("")}</div>`; });
+  d.innerHTML=h; d.classList.add("show"); $("#cd").onclick=()=>d.classList.remove("show");
+};
+
+/* ================= EVIDENCE ================= */
+function evHTML(ev){
+  if(ev.type==="text") return `<div class="evidence"><div class="evlabel">${esc(ev.label)}</div><div class="textbox"><button class="listen" data-listen>🔊 Listen</button>${paras(ev.text)}</div></div>`;
+  if(ev.type==="rule") return `<div class="evidence">${ev.html}</div>`;
+  if(ev.type==="quotes") return `<div class="evidence"><div class="evlabel">${esc(ev.label)}</div><div class="lionpaper"><div class="mast">🦁 <b>THE LION</b><span>your high school newspaper</span></div>
+    ${ev.intro?`<p>${rich(ev.intro)}</p>`:""}<button class="listen" data-listen>🔊 Listen</button><div class="quotes">${ev.items.map(q=>`<div class="quote"><div><div class="av" style="background:${AVC[q.n]||"#555"}">${q.n[0]}</div></div><div><p>${rich(q.t)}</p><div class="nm">– ${esc(q.full)}</div></div></div>`).join("")}</div></div></div>`;
+  if(ev.type==="posters") return `<div class="evidence"><div class="evlabel">${esc(ev.label)}</div><div class="posters">${ev.items.map(p=>`<div class="poster" style="background:${p.bg};color:${p.fg||"#1e2233"}"><div class="pid">${p.id}</div><h4 style="color:${p.c}">${esc(p.h)}</h4>${p.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div>`).join("")}</div></div>`;
+  if(ev.type==="faq") return `<div class="evidence"><div class="evlabel">${esc(ev.label)}</div><div class="faq"><p>${rich(ev.intro)}</p><button class="listen" data-listen>🔊 Listen</button>${ev.items.map(x=>`<div class="qa"><b>${rich(x.q)}</b><p>${rich(x.a)}</p></div>`).join("")}</div></div>`;
+  return "";
+}
+function evPlain(ev){
+  if(ev.type==="text") return ev.text;
+  if(ev.type==="quotes") return (ev.intro||"")+"\n"+ev.items.map(q=>q.full+" says: "+q.t).join("\n");
+  if(ev.type==="faq") return ev.intro+"\n"+ev.items.map(x=>x.q+" "+x.a).join("\n");
+  return "";
+}
+
+/* ================= STEP WIDGETS ================= */
+// Jeder Widget-Renderer bekommt (step, box) und gibt eine check()-Funktion zurück: true = gelöst
+const W={};
+W.mc=(st,box)=>{
+  box.insertAdjacentHTML("beforeend",st.questions.map((q,qi)=>`<div class="q">${esc(q.q)}</div><div class="mc" data-q="${qi}">${q.o.map((o,oi)=>`<button data-o="${oi}">${esc(o)}</button>`).join("")}</div>`).join(""));
+  $$(".mc",box).forEach(mc=>mc.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; $$("button",mc).forEach(x=>x.classList.remove("sel","right","wrong")); b.classList.add("sel"); });
+  return ()=>{ let wrong=0; $$(".mc",box).forEach((mc,qi)=>{ const s=$("button.sel",mc); if(!s||+s.dataset.o!==st.questions[qi].a){ wrong++; if(s) s.classList.add("wrong"); } else s.classList.add("right"); });
+    return wrong?`${wrong} answer${wrong>1?"s are":" is"} not right yet. 🔍`:true; };
+};
+W.choices=(st,box)=>{
+  box.insertAdjacentHTML("beforeend",`<div class="crows">${st.rows.map((r,i)=>`<div class="crow" data-i="${i}"><div class="s">${i+1}. ${rich(r.s)}</div><div class="opts">${(r.opts||st.options).map((o,j)=>`<button data-j="${j}">${esc(o)}</button>`).join("")}</div></div>`).join("")}</div>`);
+  const pick=st.rows.map(()=>null);
+  $$(".crow",box).forEach(row=>row.onclick=e=>{ const b=e.target.closest(".opts button"); if(!b) return; const i=+row.dataset.i;
+    $$(".opts button",row).forEach(x=>x.classList.remove("sel","right","wrong")); row.classList.remove("ok","no"); b.classList.add("sel"); pick[i]=+b.dataset.j; });
+  return ()=>{ if(pick.includes(null)) return "Answer every line first. ✍️"; let wrong=0;
+    $$(".crow",box).forEach((row,i)=>{ const ok=st.rows[i].a.includes(pick[i]); row.classList.toggle("ok",ok); row.classList.toggle("no",!ok);
+      const s=$(".opts button.sel",row); s.classList.toggle("right",ok); s.classList.toggle("wrong",!ok); if(!ok) wrong++; });
+    return wrong?`${wrong} answer${wrong>1?"s are":" is"} wrong (red). Try again! 🔍`:true; };
+};
+W.gaps=(st,box)=>{
+  const gaps=[]; let gi=0;
+  box.insertAdjacentHTML("beforeend",`<div class="gaps">${st.paras.map(p=>`<p>${p.map(x=>{ if(typeof x==="string") return rich(x); gaps.push(x); const i=gi++;
+    return `<input class="gap ${x.w||""}" data-g="${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="gap ${i+1}"> <span class="hv">${esc(x.v||"")}</span>`; }).join("")}</p>`).join("")}</div>`);
+  return ()=>{ let wrong=0; $$(".gap",box).forEach(inp=>{ const ok=match(inp.value,gaps[+inp.dataset.g].a); inp.classList.toggle("ok",ok); inp.classList.toggle("bad",!ok); if(!ok) wrong++; });
+    return wrong?`${wrong} gap${wrong>1?"s are":" is"} not correct yet (red). Check the spelling! 🔍`:true; };
+};
+W.sort=(st,box)=>{
+  const chips=shuffle(st.chips.map((c,i)=>({...c,i})),9);
+  box.insertAdjacentHTML("beforeend",`<div class="pool">${chips.map(c=>`<div class="chip" data-i="${c.i}">${ing(esc(c.t))}</div>`).join("")}</div>
+    <div class="baskets">${st.baskets.map(b=>`<div class="basket" data-b="${b.id}" style="border-color:${b.color}"><h3 style="color:${b.color}">${b.name}</h3><div class="sub">${b.sub}</div><div class="list"></div></div>`).join("")}</div>`);
+  const pool=$(".pool",box); let selected=null;
+  function place(chip,target){ chip.classList.remove("sel","wrong"); (target?$(".list",target):pool).appendChild(chip); selected=null; }
+  $$(".chip",box).forEach(chip=>{ let sx,sy,drag=false,ghost=null;
+    chip.addEventListener("pointerdown",e=>{ sx=e.clientX; sy=e.clientY; drag=false; chip.setPointerCapture(e.pointerId); });
+    chip.addEventListener("pointermove",e=>{ if(sx===undefined) return;
+      if(!drag&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){ drag=true; ghost=chip.cloneNode(true); ghost.classList.add("dragghost"); document.body.appendChild(ghost); chip.style.opacity=.35; }
+      if(drag){ ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px"; const el=document.elementFromPoint(e.clientX,e.clientY); $$(".basket",box).forEach(b=>b.classList.toggle("over",!!el&&b.contains(el))); } });
+    chip.addEventListener("pointerup",e=>{
+      if(drag){ const el=document.elementFromPoint(e.clientX,e.clientY); const b=el&&el.closest(".basket"); if(b&&box.contains(b)) place(chip,b); else if(el&&el.closest(".pool")) place(chip,null);
+        ghost.remove(); ghost=null; chip.style.opacity=1; $$(".basket",box).forEach(b=>b.classList.remove("over")); }
+      else { if(chip.parentElement!==pool) place(chip,null); else if(selected===chip){ chip.classList.remove("sel"); selected=null; } else { $$(".chip.sel",box).forEach(c=>c.classList.remove("sel")); chip.classList.add("sel"); selected=chip; } }
+      sx=undefined; drag=false; });
+    chip.addEventListener("pointercancel",()=>{ if(ghost){ghost.remove();ghost=null;} chip.style.opacity=1; sx=undefined; drag=false; });
+  });
+  $$(".basket",box).forEach(b=>b.addEventListener("click",e=>{ if(e.target.closest(".chip")) return; if(selected) place(selected,b); }));
+  return ()=>{ if($$(".chip",pool).length) return "First put all the cards into a box. 📦"; let wrong=0;
+    $$(".basket",box).forEach(b=>$$(".chip",b).forEach(c=>{ if(st.chips[+c.dataset.i].c!==b.dataset.b){ wrong++; c.classList.add("wrong"); } }));
+    if(wrong){ setTimeout(()=>$$(".chip.wrong",box).forEach(c=>place(c,null)),1500); return `${wrong} card${wrong>1?"s are":" is"} in the wrong box. They go back now. 🔁`; }
+    return true; };
+};
+W.rank=(st,box)=>{
+  let order=shuffle(st.items.map((t,i)=>({t,i})),st.items.length*7);
+  if(order.every((o,k)=>o.i===k)) order.reverse();
+  box.insertAdjacentHTML("beforeend",`<div class="meterlab"><span>⬆ ${esc(st.top)}</span></div><ol class="tl"></ol><div class="meterlab"><span>⬇ ${esc(st.bottom)}</span></div>`);
+  const tl=$(".tl",box);
+  const draw=()=>tl.innerHTML=order.map((o,k)=>`<li data-k="${k}"><span class="pos">${k+1}</span><span class="txt">${esc(o.t)}</span><button data-m="-1" aria-label="up">▲</button><button data-m="1" aria-label="down">▼</button></li>`).join("");
+  draw();
+  tl.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const k=+b.closest("li").dataset.k, n=k+ +b.dataset.m; if(n<0||n>=order.length) return; [order[k],order[n]]=[order[n],order[k]]; draw(); };
+  return ()=>{ let wrong=0; $$("li",tl).forEach((li,k)=>{ const ok=order[k].i===k; li.classList.toggle("ok",ok); li.classList.toggle("bad",!ok); if(!ok) wrong++; });
+    return wrong?`${wrong} line${wrong>1?"s are":" is"} in the wrong place (red). 🔁`:true; };
+};
+W.crossword=(st,box)=>{
+  const words=st.words.map(w=>({a:D(w.a).toUpperCase(),hi:w.hi,def:w.def}));
+  box.insertAdjacentHTML("beforeend",`<div class="cw">${words.map((w,i)=>`<div class="cwrow"><div class="nr">${i+1}</div><div><div class="def">${esc(w.def)}</div><div class="cells">${[...w.a].map((c,j)=>`<input maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" class="${j===w.hi?"hi":""}" aria-label="word ${i+1} letter ${j+1}">`).join("")}</div></div></div>`).join("")}</div>
+    <div class="cwfin" hidden><p class="q">${esc(st.final.q)}</p><div class="answerline"></div><input class="gap long cwin" placeholder="type the word" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`);
+  $$(".cells",box).forEach(cells=>{ const ins=$$("input",cells); ins.forEach((inp,j)=>{
+    inp.addEventListener("input",()=>{ inp.value=inp.value.slice(-1).toUpperCase(); if(inp.value&&ins[j+1]) ins[j+1].focus(); });
+    inp.addEventListener("keydown",e=>{ if(e.key==="Backspace"&&!inp.value&&ins[j-1]) ins[j-1].focus(); }); }); });
+  return ()=>{ const fin=$(".cwfin",box);
+    if(fin.hidden){ let wrong=0; $$(".cwrow",box).forEach((row,i)=>{ const v=$$("input",row).map(x=>x.value.toUpperCase()).join(""); const ok=v===words[i].a; row.classList.toggle("ok",ok); row.classList.toggle("bad",!ok&&v.length>0); if(!ok) wrong++; else $$("input",row).forEach(x=>x.readOnly=true); });
+      if(wrong) return `${wrong} word${wrong>1?"s are":" is"} not correct yet. 🔍`;
+      $(".answerline",box).innerHTML=words.map(w=>`<span>${w.a[w.hi]}</span>`).join(""); fin.hidden=false; return "All words are correct! 🎉 Now read the yellow letters and type the word – then check again."; }
+    return match($(".cwin",box).value,st.final.a)?true:"Not quite – read the yellow letters from top to bottom. 💃"; };
+};
+W.lock=(st,box)=>{
+  const n=D(st.code).length;
+  box.insertAdjacentHTML("beforeend",`<ol style="padding-left:0;list-style:none">${st.questions.map(q=>`<li class="q" style="font-weight:700">${q}</li>`).join("")}</ol>
+    <div class="lock"><div class="lockbody">${Array.from({length:n},(_,i)=>`<div class="wheel" data-w="${i}"><button data-d="1" aria-label="up">▲</button><div class="v">0</div><button data-d="-1" aria-label="down">▼</button></div>`).join("")}</div></div>`);
+  const vals=Array(n).fill(0);
+  $$(".wheel",box).forEach(w=>w.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const i=+w.dataset.w; vals[i]=(vals[i]+ +b.dataset.d+10)%10; $(".v",w).textContent=vals[i]; });
+  return ()=>vals.join("")===D(st.code)?true:(shakeEl($(".lockbody",box)),"Wrong code. 🔒 Check the posters again!");
+};
+W.tiles=(st,box)=>{
+  const letters=shuffle(S.letters.length===8?S.letters:["H","O","L","I","D","A","Y","S"],13);
+  box.insertAdjacentHTML("beforeend",`<div class="tiles src">${letters.map((l,i)=>`<button class="tile" data-i="${i}">${l}</button>`).join("")}</div><div class="tiles answer"></div><div class="row" style="justify-content:center"><button class="btn ghost clr">↺ Clear</button></div>`);
+  const ans=$(".answer",box);
+  $(".src",box).onclick=e=>{ const b=e.target.closest(".tile"); if(!b||b.classList.contains("used")) return; b.classList.add("used"); const c=document.createElement("button"); c.className="tile"; c.textContent=b.textContent; c.dataset.src=b.dataset.i; ans.appendChild(c); };
+  ans.onclick=e=>{ const b=e.target.closest(".tile"); if(!b) return; $(`.src .tile[data-i="${b.dataset.src}"]`,box).classList.remove("used"); b.remove(); };
+  $(".clr",box).onclick=()=>{ ans.innerHTML=""; $$(".src .tile",box).forEach(t=>t.classList.remove("used")); };
+  return ()=>norm($$(".tile",ans).map(t=>t.textContent).join(""))===norm(D(st.word))?true:(shakeEl(ans),"That's not the password. Who is the Survival Guide for? 🤔");
+};
+
+/* ================= RENDER ================= */
+function stepsBlock(steps,onDone){
+  const boxes=[];
+  steps.forEach((st,i)=>{
+    const sec=document.createElement("section"); sec.className="card step"+(i>0?" locked":"");
+    sec.innerHTML=`<div class="task"><h3>${esc(st.title)} <span class="done-badge">✔ done</span></h3>${st.intro?`<p>${st.intro}</p>`:""}<div class="wbox"></div>
+      <div class="row mt"><button class="btn gold chk">${i===steps.length-1?"Open the lock 🔑":"Check ✔"}</button></div><div class="fb"></div></div>`;
+    app.appendChild(sec); const check=W[st.type](st,$(".wbox",sec)); boxes.push(sec);
+    $(".chk",sec).onclick=()=>{ const r=check(); const f=$(".fb",sec);
+      if(r===true){ sec.classList.add("solved"); $(".chk",sec).disabled=true; $(".chk",sec).style.display="none";
+        if(i<steps.length-1){ fb(f,"good","Great! ✔ Go on with the next task."); boxes[i+1].classList.remove("locked"); boxes[i+1].scrollIntoView({behavior:"smooth"}); }
+        else { fb(f,"good","Lock open! 🎉"); onDone(); } }
+      else { fb(f,/correct!|🎉/.test(r)?"info":"bad",r); if(!/🎉/.test(r)) shakeEl($(".chk",sec)); } };
+  });
+}
+function render(){
+  renderHeader(); pop.style.display="none";
+  if(S.room<0) return renderIntro();
+  if(S.room>=ALL.length) return renderEnd();
+  app.innerHTML="";
+  if(S.room===ALL.length-1) return renderFinal();
+  const r=ROOMS[S.room];
+  const head=document.createElement("section"); head.className="card";
+  head.innerHTML=`<span class="roomtag">${esc(r.tag)}</span><h2>${esc(r.title)}</h2><p class="place">${esc(r.place)}</p>`;
+  app.appendChild(head);
+  const ev=document.createElement("section"); ev.className="card"; ev.innerHTML=r.evidence.map(evHTML).join("")+`<p class="small muted">Tip: Tap the <span style="background:#ffd95eaa;padding:0 4px;border-radius:3px">yellow words</span> for help.</p>`;
+  app.appendChild(ev); $$("[data-listen]",ev).forEach((b,k)=>b.onclick=()=>speak(evPlain(r.evidence[k]||r.evidence[0]),b));
+  stepsBlock(r.steps,()=>solve(r));
+}
+function go(i){ S.room=i; save(); render(); scrollTo({top:0,behavior:"smooth"}); }
+function solve(r){
+  if(!S.solved[r.id]){ S.solved[r.id]=true; if(r.letter) S.letters.push(r.letter); }
+  save(); renderHeader(); confetti(50); const idx=ALL.indexOf(r), next=ALL[idx+1];
+  modal(`<div class="unlock"><div class="bigicon">🔓</div></div><h2 class="center">Lock ${idx+1} is open!</h2>
+    <p class="center">You found a letter for the password:</p><div class="letterprize">${r.letter}</div>
+    <p class="center muted">Your letters: <b>${S.letters.join(" · ")}</b></p>
+    <div class="row mt" style="justify-content:center"><button class="btn gold" id="nx">Next: ${esc(next.title)} →</button></div>`,m=>{ $("#nx",m).onclick=()=>{ closeModal(); go(idx+1); }; });
+}
+function renderIntro(){
+  app.innerHTML=`<div class="intro-hero"><div class="emo">❄️🏫🔒🎄</div><h1>Snowed in at Boston West!</h1>
+    <p>A digital escape room for <b>English G Headlight 4 – Unit 2</b><br>Get ready for your test: vocabulary · gerund + prepositions · mediation</p></div>
+  <section class="card"><div class="evlabel">💬 New messages – Boston West, December</div>
+    <div class="phone"><div class="bar">${esc(INTRO.from)}</div><div class="screen">${INTRO.msgs.map(m=>`<div class="bub"><span class="who">Stella ❄️</span>${esc(m)}</div>`).join("")}</div></div></section>
+  <section class="card"><h2>Your mission</h2>
+    <div class="rules"><div>🔒 Open <b>8 locks</b> in the snowed-in school.</div><div>🔤 Every lock gives you <b>one letter</b> of the password.</div>
+      <div>💡 Stuck? Use a <b>hint</b> – it costs +1 minute.</div><div>📝 <b>Notes</b>: read all texts again.</div><div>🔊 <b>Listen</b> to the texts.</div><div>⏱️ The clock starts now. Good luck for your test!</div></div>
+    <div class="mt"><label class="q" for="team">Your reporter team name:</label><br><input class="team" id="team" maxlength="30" placeholder="e.g. The Snowballs" autocomplete="off"></div>
+    <div class="row mt"><button class="btn gold" id="start">Start the mission ❄️</button></div><div class="fb" id="fbs"></div></section>`;
+  $("#team").value=S.team||"";
+  $("#start").onclick=()=>{ const v=$("#team").value.trim(); if(v.length<2){ fb($("#fbs"),"bad","Please type your team name first. ✍️"); shakeEl($("#team")); return; } S.team=v; if(!S.start) S.start=Date.now(); go(0); };
+}
+function renderFinal(){
+  const head=document.createElement("section"); head.className="card";
+  head.innerHTML=`<span class="roomtag">The final lock</span><h2>The main door</h2><p class="place">📍 The lobby</p>
+    <p>You have all 8 letters! The key box at the main door asks for the password. What are you all looking forward to after today? 🎄</p>`;
+  app.appendChild(head);
+  stepsBlock([
+    {type:"tiles",title:"Type the password",intro:"Use your 8 letters.",word:FINAL.word},
+    {type:"choices",title:"Last check before you go home!",intro:"Right or wrong?",options:["✔ right","✘ wrong"],rows:FINAL.check.map(c=>({s:c.s,a:[c.ok?0:1]}))}
+  ],()=>{ S.solved.final=true; S.end=Date.now(); save(); confetti(140); go(ALL.length); });
+}
+function proofCode(team,sec,h){ return hash(norm(team)+"|"+Math.floor(sec)+"|"+h).slice(0,6); }
+function renderEnd(){
+  renderHeader(); $("#btnHint").hidden=true; const sec=elapsed(), code=proofCode(S.team,sec,S.hintsUsed);
+  app.innerHTML=`<section class="card"><div class="frontpage"><div class="mast">❄️ YOU'RE FREE! ❄️</div><p class="small">Boston West High School · Last day before the winter break</p>
+      <h3>The main door is open – happy holidays!</h3><p>Team: <b>${esc(S.team)}</b></p>
+      <p>⏱️ Time: <b>${fmt(sec)}</b> · 💡 Hints: <b>${S.hintsUsed}</b></p><p class="small muted">Show this code to your teacher:</p><div class="proof">${code}</div>
+      <p class="mt">“Thank you for <b>helping</b> us! Good luck with your test – I'm sure you're good at <b>using</b> gerunds now!” – Stella ❄️</p></div></section>
+  <section class="card"><h2>📌 Your cheat sheet for the test</h2>
+    <h3>Gerund after prepositions</h3>
+    <div class="rules3">
+      <div style="border-color:#c8323c;background:#fdf0f1"><h3>at · in</h3><ul><li>good / bad / terrible <b>at</b></li><li>interested <b>in</b></li></ul></div>
+      <div style="border-color:#3b5b8c;background:#eef2fb"><h3>of · about</h3><ul><li>afraid / tired <b>of</b></li><li>worried / nervous / excited <b>about</b></li><li>dream <b>of / about</b></li></ul></div>
+      <div style="border-color:#2f9e5b;background:#eefaf2"><h3>to · for</h3><ul><li>look forward <b>to</b></li><li>get used <b>to</b></li><li>thank you <b>for</b>, famous <b>for</b></li></ul></div>
+    </div>
+    <div class="fb show info">✏️ Spelling: make → mak<b>ing</b> · get → ge<b>tt</b>ing · swim → swi<b>mm</b>ing · write → wri<b>t</b>ing &nbsp;|&nbsp; ⚠️ <i>I look forward to <b>seeing</b> you.</i> – not “to see”!</div>
+    <h3 class="mt">Mediation (englischer Text → deutsche Fragen)</h3>
+    <ul style="line-height:1.7;font-size:16px"><li>Erst die deutschen Fragen lesen, dann gezielt im Text suchen.</li><li>Nur die gefragten Infos – sinngemäß auf Deutsch, nicht Wort für Wort.</li><li>Zahlen, Preise, Uhrzeiten und Bedingungen (nur, alle, bis …) genau übernehmen.</li></ul>
+    <div class="row end mt"><button class="btn ghost" id="again">↺ Play again (new team)</button></div></section>`;
+  $("#again").onclick=()=>modal(`<h2>Start again?</h2><p>All progress for team <b>${esc(S.team)}</b> will be deleted.</p><div class="row end"><button class="btn ghost" id="n">No</button><button class="btn gold" id="y">Yes</button></div>`,m=>{ $("#n",m).onclick=closeModal; $("#y",m).onclick=()=>{ closeModal(); S=fresh(); save(); render(); }; });
+}
+
+/* ================= LEHRKRAFT-MENÜ ================= */
+let taps=0,tapT=0;
+$("#logo").addEventListener("click",()=>{ const n=Date.now(); taps=(n-tapT<700)?taps+1:1; tapT=n; if(taps>=5){ taps=0; teacherLogin(); } });
+document.addEventListener("keydown",e=>{ if(e.ctrlKey&&e.shiftKey&&(e.key==="L"||e.key==="l")){ e.preventDefault(); teacherLogin(); } });
+function teacherLogin(){
+  if(S.teacher) return teacherPanel();
+  modal(`<h2>🔐 Lehrkraft-Menü</h2><p>Passwort:</p><input class="team" type="password" id="pw" autocomplete="off"><div class="fb" id="fbpw"></div><div class="row end mt"><button class="btn ghost" id="cx">Abbrechen</button><button class="btn gold" id="ok">Öffnen</button></div>`,m=>{
+    const tryIt=()=>{ if(hash(norm($("#pw",m).value))===TEACHER_PW_HASH){ S.teacher=true; save(); teacherPanel(); } else fb($("#fbpw",m),"bad","Falsches Passwort."); };
+    $("#ok",m).onclick=tryIt; $("#pw",m).onkeydown=e=>{ if(e.key==="Enter") tryIt(); }; $("#cx",m).onclick=closeModal; setTimeout(()=>$("#pw",m).focus(),50); });
+}
+function solText(st){
+  if(st.type==="choices") return st.rows.map((r,i)=>(i+1)+" "+(r.opts||st.options)[r.a[0]]).join(" · ");
+  if(st.type==="mc") return st.questions.map((q,i)=>(i+1)+" "+q.o[q.a]).join(" · ");
+  if(st.type==="gaps") return st.paras.flat().filter(x=>typeof x!=="string").map(x=>D(x.a[0])).join(" · ");
+  if(st.type==="sort") return st.baskets.map(b=>b.id+": "+st.chips.filter(c=>c.c===b.id).length+" Karten").join(" · ")+" (siehe Lösungsblatt)";
+  if(st.type==="rank") return st.items.join(" → ");
+  if(st.type==="crossword") return st.words.map(w=>D(w.a).toUpperCase()).join(", ")+" → "+D(st.final.a[0]).toUpperCase();
+  if(st.type==="lock") return "Code "+D(st.code);
+  return "";
+}
+function teacherPanel(){
+  const rows=ROOMS.map((r,i)=>`<tr><td><b>${i+1} ${esc(r.title)}</b> (${r.letter})</td><td>${r.steps.map(st=>`<div>• ${esc(st.title)}: ${esc(solText(st))}</div>`).join("")}</td></tr>`).join("")+
+    `<tr><td><b>Finale</b></td><td>HOLIDAYS · ${FINAL.check.map((c,i)=>(i+1)+" "+(c.ok?"right":"wrong")).join(" · ")}</td></tr>`;
+  modal(`<div class="tpanel"><h2>👩‍🏫 Lehrkraft-Menü</h2><p class="small">Team: <b>${esc(S.team||"–")}</b> · Zeit: ${fmt(elapsed())} · Hilfen: ${S.hintsUsed}</p>
+    <h3 class="mt">Zu einem Schloss springen</h3><div class="row">${ALL.map((r,i)=>`<button class="btn ghost" data-go="${i}" style="padding:8px 12px;min-height:40px;font-size:14px">${i===ALL.length-1?"🚪":i+1}</button>`).join("")}</div>
+    <p class="small muted">Vorherige Schlösser werden als gelöst markiert (inkl. Buchstaben).</p>
+    <h3 class="mt">Lösungen</h3><button class="btn ghost" id="sol">Lösungen anzeigen</button><div id="solbox" class="mt"></div>
+    <h3 class="mt">Beweis-Code prüfen</h3><div class="row"><input id="vt" placeholder="Teamname" style="flex:2"><input id="vm" placeholder="Zeit mm:ss" style="flex:1"><input id="vh" placeholder="Hilfen" style="flex:1"><input id="vc" placeholder="Code" style="flex:1"></div>
+    <div class="row mt"><button class="btn ghost" id="ver">Prüfen</button></div><div class="fb" id="fbv"></div>
+    <div class="row end mt"><button class="btn ghost" id="lo">Abmelden</button><button class="btn ghost" id="rs">Spiel zurücksetzen</button><button class="btn gold" id="cl">Schließen</button></div></div>`,m=>{
+    $$("[data-go]",m).forEach(b=>b.onclick=()=>{ const i=+b.dataset.go; if(!S.team) S.team="Lehrkraft"; if(!S.start) S.start=Date.now(); S.letters=[]; S.solved={}; S.end=0;
+      for(let k=0;k<i;k++){ S.solved[ALL[k].id]=true; if(ALL[k].letter) S.letters.push(ALL[k].letter); } closeModal(); go(i); });
+    $("#sol",m).onclick=()=>$("#solbox",m).innerHTML=`<table><tr><th>Schloss</th><th>Lösung</th></tr>${rows}</table>`;
+    $("#ver",m).onclick=()=>{ const [mm,ss]=($("#vm",m).value||"0:0").split(":").map(Number); const sec=(mm||0)*60+(ss||0), h=+$("#vh",m).value||0, want=$("#vc",m).value.trim().toUpperCase();
+      let ok=false; for(let d=0;d<60&&!ok;d++) if(proofCode($("#vt",m).value,sec+d,h)===want) ok=true;
+      fb($("#fbv",m),ok?"good":"bad",ok?"✔ Code passt zu Team, Zeit und Hilfen.":"✘ Code passt nicht (Teamname exakt? Zeit/Hilfen wie auf dem Bildschirm?)"); };
+    $("#lo",m).onclick=()=>{ S.teacher=false; save(); closeModal(); };
+    $("#rs",m).onclick=()=>{ S=fresh(); save(); closeModal(); render(); };
+    $("#cl",m).onclick=closeModal; });
+}
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+render();
+</script>
+</body>
+</html>
